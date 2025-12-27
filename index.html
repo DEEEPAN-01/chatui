@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <title>WhatsApp Dark UI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            wspDark: "#111b21",
+            wspHeader: "#202c33",
+            wspChat: "#0b141a",
+            wspIncoming: "#202c33",
+            wspOutgoing: "#005c4b",
+            wspText: "#e9edef"
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="h-screen bg-wspChat text-wspText">
+
+<div class="flex h-full">
+
+  <!-- ========== SIDEBAR ========== -->
+  <aside class="w-[360px] bg-wspDark flex flex-col border-r border-gray-700">
+
+    <!-- Sidebar Header -->
+    <div class="h-16 px-4 flex items-center justify-between bg-wspHeader">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-gray-500 rounded-full"></div>
+        <span class="font-semibold">WhatsApp</span>
+      </div>
+      <div class="flex gap-4 text-xl text-gray-300">
+        ⭕ 💬 ⋮
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="p-2 bg-wspDark">
+      <input
+        placeholder="Search or start new chat"
+        class="w-full px-4 py-2 rounded-lg bg-wspHeader text-sm outline-none text-wspText placeholder-gray-400"
+      />
+    </div>
+
+    <!-- Contacts -->
+    <div class="flex-1 overflow-y-auto">
+
+      <!-- Active -->
+      <div class="flex items-center gap-3 px-4 py-3 bg-wspHeader cursor-pointer">
+        <div class="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center font-semibold">A</div>
+        <div class="flex-1">
+          <p class="font-semibold">Alex</p>
+          <p class="text-xs text-gray-400">Typing...</p>
+        </div>
+        <span class="text-xs text-gray-400">12:45</span>
+      </div>
+
+      <div class="flex items-center gap-3 px-4 py-3 hover:bg-wspHeader cursor-pointer">
+        <div class="w-12 h-12 bg-pink-600 rounded-full flex items-center justify-center font-semibold">P</div>
+        <div class="flex-1">
+          <p class="font-semibold">Priya</p>
+          <p class="text-xs text-gray-400">Ok 👍</p>
+        </div>
+        <span class="text-xs text-gray-400">11:20</span>
+      </div>
+
+      <div class="flex items-center gap-3 px-4 py-3 hover:bg-wspHeader cursor-pointer">
+        <div class="w-12 h-12 bg-purple-600 rounded-full flex items-center justify-center font-semibold">R</div>
+        <div class="flex-1">
+          <p class="font-semibold">Rahul</p>
+          <p class="text-xs text-gray-400">Last seen</p>
+        </div>
+        <span class="text-xs text-gray-400">Yesterday</span>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- ========== CHAT AREA ========== -->
+  <main class="flex-1 flex flex-col bg-wspChat">
+
+    <!-- Chat Header -->
+    <div class="h-16 px-6 bg-wspHeader flex items-center justify-between border-b border-gray-700">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center font-semibold">A</div>
+        <div>
+          <p class="font-semibold">Alex</p>
+          <p class="text-xs text-gray-400">online</p>
+        </div>
+      </div>
+      <div class="flex gap-5 text-xl text-gray-300">
+        🔍 📎 ⋮
+      </div>
+    </div>
+
+    <!-- Messages -->
+    <div id="messages" class="flex-1 overflow-y-auto px-10 py-6 space-y-3">
+
+      <!-- Incoming -->
+      <div class="flex">
+        <div class="bg-wspIncoming px-3 py-2 rounded-lg max-w-md text-sm shadow">
+          Hi 👋
+          <div class="text-[10px] text-right text-gray-400">12:40</div>
+        </div>
+      </div>
+
+      <!-- Outgoing -->
+      <div class="flex justify-end">
+        <div class="bg-wspOutgoing px-3 py-2 rounded-lg max-w-md text-sm shadow">
+          Hello ✔✔
+          <div class="text-[10px] text-right text-gray-400">12:41</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Typing -->
+    <div id="typing" class="hidden px-10 text-sm italic text-gray-400">
+      typing...
+    </div>
+
+    <!-- Input -->
+    <div class="h-16 px-4 bg-wspHeader flex items-center gap-4">
+      😊 📎
+      <input
+        id="input"
+        placeholder="Type a message"
+        class="flex-1 px-4 py-2 rounded-lg bg-wspIncoming outline-none text-sm text-wspText placeholder-gray-400"
+        onkeydown="handleEnter(event)"
+      />
+      🎤
+    </div>
+
+  </main>
+
+</div>
+
+<!-- ========== SCRIPT ========== -->
+<script>
+  const messages = document.getElementById("messages");
+  const input = document.getElementById("input");
+  const typing = document.getElementById("typing");
+
+  function handleEnter(e) {
+    if (e.key === "Enter" && input.value.trim()) sendMessage();
+  }
+
+  function sendMessage() {
+    const time = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+
+    messages.innerHTML += `
+      <div class="flex justify-end">
+        <div class="bg-wspOutgoing px-3 py-2 rounded-lg max-w-md text-sm shadow">
+          ${input.value}
+          <div class="text-[10px] text-right text-gray-400">${time} ✔✔</div>
+        </div>
+      </div>`;
+    input.value = "";
+    messages.scrollTop = messages.scrollHeight;
+
+    typing.classList.remove("hidden");
+    setTimeout(() => {
+      typing.classList.add("hidden");
+      messages.innerHTML += `
+        <div class="flex">
+          <div class="bg-wspIncoming px-3 py-2 rounded-lg max-w-md text-sm shadow">
+            Okay 👍
+            <div class="text-[10px] text-right text-gray-400">${time}</div>
+          </div>
+        </div>`;
+      messages.scrollTop = messages.scrollHeight;
+    }, 1200);
+  }
+</script>
+
+</body>
+</html>
